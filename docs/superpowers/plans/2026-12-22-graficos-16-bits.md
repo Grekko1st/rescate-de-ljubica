@@ -13,8 +13,8 @@
 - Contacto con un muro durante el empuje.
 
 ## Tareas
-- [ ] 1. Pruebas de los cinco fallos (deben fallar) y corrección.
-- [ ] 2. `Px` y personajes: `drawMan(x,y,o)`, `drawHorse`, `drawWolf`, `drawCrow`; tamaños nuevos en `CHARS` y `EK`.
-- [ ] 3. Fondos por capas `renderBG()` y suelo `renderTiles()` por tema.
-- [ ] 4. Objetos, luces, efectos, marcador, portada y menús.
-- [ ] 5. Revisión visual de los 7 niveles, rendimiento, README.
+- [x] 1. Pruebas de los cinco fallos (deben fallar) y corrección.
+- [x] 2. `Px` y personajes: `drawMan(x,y,o)`, `drawHorse`, `drawWolf`, `drawCrow`; tamaños nuevos en `CHARS` y `EK`.
+- [x] 3. Fondos por capas `renderBG()` y suelo `renderTiles()` por tema.
+- [x] 4. Objetos, luces, efectos, marcador, portada y menús.
+- [x] 5. Revisión visual de los 7 niveles, rendimiento, README.
