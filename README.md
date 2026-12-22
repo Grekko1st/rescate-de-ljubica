@@ -40,9 +40,9 @@ También acepta mando de juego (Start pausa).
 |---|---|---|---|---|
 | 1 | La Aldea en Llamas | Visigodos | Alarico | — |
 | 2 | El Bosque de Teutoburgo | Germanos | Arminio | — |
-| 3 | El Fiordo Helado | Vikingos | Ivar el Deshuesado | Primer hijo (arquero) |
+| 3 | El Fiordo Helado | Vikingos | Ivar el Deshuesado | Joaquín (arquero) |
 | 4 | Las Ruinas de Cartago | Vándalos | Genserico | — |
-| 5 | La Estepa Infinita | Mongoles | Subotai | Segundo hijo (lancero) |
+| 5 | La Estepa Infinita | Mongoles | Subotai | Gabriel (lancero) |
 | 6 | El Paso de los Hunos | Hunos | Bleda | — |
 | 7 | La Fortaleza del Azote de Dios | Horda de Atila | Atila | Ljubica |
 
@@ -53,7 +53,7 @@ Los hijos rescatados se pueden elegir como personaje antes de cada nivel. Romper
 Los nombres de los personajes están al inicio del script en `index.html`:
 
 ```js
-const NOMBRES={andres:'Andrés',hijo1:'Primer Hijo',hijo2:'Segundo Hijo',esposa:'Ljubica'};
+const NOMBRES={andres:'Andrés',hijo1:'Joaquín',hijo2:'Gabriel',esposa:'Ljubica'};
 ```
 
 
