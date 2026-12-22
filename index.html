@@ -130,7 +130,7 @@ const KM={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'
 addEventListener('keydown',e=>{const k=KM[e.code];if(k){if(!e.repeat)latch[k]=true;keys[k]=true;e.preventDefault();}audioInit();});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=false;});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
-function gpRead(){const o={};try{const gp=navigator.getGamepads&&navigator.getGamepads()[0];if(gp){const b=i=>gp.buttons[i]&&gp.buttons[i].pressed;o.left=gp.axes[0]<-0.4||b(14);o.right=gp.axes[0]>0.4||b(15);o.up=gp.axes[1]<-0.5||b(12);o.down=gp.axes[1]>0.5||b(13);o.jump=b(0);o.atk=b(2)||b(1);o.sp=b(3)||b(5);o.start=b(9);}}catch(e){}return o;}
+function gpRead(){const o={};try{const gp=navigator.getGamepads&&navigator.getGamepads()[0];if(gp){const b=i=>gp.buttons[i]&&gp.buttons[i].pressed;o.left=gp.axes[0]<-0.4||b(14);o.right=gp.axes[0]>0.4||b(15);o.up=gp.axes[1]<-0.5||b(12);o.down=gp.axes[1]>0.5||b(13);o.jump=b(0);o.atk=b(2)||b(1);o.sp=b(3)||b(5);o.start=b(9);if(S.st==='play')o.pause=b(9);}}catch(e){}return o;}
 function poll(){const gp=gpRead();for(const a of ACTS){PREV[a]=IN[a];IN[a]=!!(keys[a]||tch[a]||gp[a]||latch[a]);latch[a]=false;}}
 const P=a=>IN[a]&&!PREV[a];
 const OK=()=>P('start')||P('jump')||P('atk');
@@ -245,7 +245,7 @@ const STORY={
 // ====================== NIVEL ======================
 let lvl=null,player=null,ents=[],projs=[],parts=[],texts=[],boss=null,wx=[];
 const cam={x:0,shake:0};
-const S={st:'title',menu:0,lvl:0,char:'andres',lives:3,fe:5,score:0,freed:0,total:0,banner:0,dlg:null,t:0,
+const S={st:'title',menu:0,lvl:0,char:'andres',lives:3,fe:5,score:0,base:0,freed:0,total:0,banner:0,dlg:null,t:0,
   selRow:1,bossOn:false,bossDone:false,respawn:{x:40,y:100},dying:0,flash:0,gate:false,clearT:0,runFreed:0,endT:0,bossBanner:0,rescueT:0};
 
 function buildLevel(idx){
@@ -386,7 +386,7 @@ function shoot(x,y,vx,vy,o){projs.push(Object.assign({x,y,vx,vy,w:8,h:3,g:0,dmg:
 // ====================== FLUJO ======================
 function startLevel(idx,char){
   S.lvl=idx;S.char=char;lvl=buildLevel(idx);lvl.tiles=renderTiles();lvl.bg=renderBG();
-  spawnAll();S.lives=3;S.fe=5;S.freed=0;S.bossOn=false;S.bossDone=false;S.gate=false;S.dying=0;S.rescueT=0;
+  spawnAll();S.score=S.base;S.lives=3;S.fe=5;S.freed=0;S.bossOn=false;S.bossDone=false;S.gate=false;S.dying=0;S.rescueT=0;
   S.respawn={x:3*TS,y:13*TS};player=mkPlayer(char,S.respawn.x,S.respawn.y);cam.x=0;
   initWx();S.banner=170;S.st='play';
   playSong(makeSong(idx*13+7,LEVELS[idx].root,LEVELS[idx].tempo));
@@ -411,7 +411,7 @@ function bossDefeated(){
   if(big){big.open=1;S.rescueT=1;}else{S.rescueT=0;dialog([{w:'n',t:lvl.L.boss.n+', '+lvl.L.boss.s.toLowerCase()+', ha caído. Los cautivos de esta tierra vuelven a ser libres.'},{w:'andres',t:'Ljubica, niños... resistan. Ya voy.'}],levelClear);}
 }
 function levelClear(){
-  const i=S.lvl;save.max=Math.max(save.max,Math.min(6,i+1));
+  const i=S.lvl;S.base=S.score;save.max=Math.max(save.max,Math.min(6,i+1));
   if(lvl.L.rescue==='hijo1')save.kids[0]=true;if(lvl.L.rescue==='hijo2')save.kids[1]=true;
   S.runFreed+=S.freed;save.best=Math.max(save.best,S.score);persist();
   S.st='clear';S.clearT=0;S.menu=0;playSong(null);
@@ -498,7 +498,7 @@ function meleeHit(hb,dmg,special){
 }
 function hitThing(e,dmg,fx,special){
   if(e.t==='cage'){if(e.open)return;e.open=true;S.freed++;S.score+=500;SFX.free();burst(e.x+10,e.y+14,16,['#f2c440','#fff','#c8a060'],2);
-    addText(e.x-10,e.y-8,'¡Gracias, '+NOMBRES.andres+'!','#f2c440');ents.push({t:'npc',x:e.x+4,y:e.y+6,w:10,h:22,pal:e.pal,kid:e.kid,life:120,vx:-0.9});
+    addText(e.x-10,e.y-8,'¡Gracias, '+NOMBRES[player.type]+'!','#f2c440');ents.push({t:'npc',x:e.x+4,y:e.y+6,w:10,h:22,pal:e.pal,kid:e.kid,life:120,vx:-0.9,vy:0,on:false});
     if(S.freed%3===0){S.lives++;addText(e.x,e.y-20,'+1 vida','#7fff7f');}
     ents.push(mkItem(S.freed%2?'fe5':'meat',e.x+5,e.y+10));return;}
   if(e.t==='torch'){e.dead=true;SFX.hit();burst(e.x+4,e.y+4,10,['#ffb030','#ff6020','#fff0a0'],1.5);
@@ -506,7 +506,7 @@ function hitThing(e,dmg,fx,special){
   if(e.t!=='enemy'||e.hp<=0)return;
   if(e.d.shield&&!special&&sign(fx-(e.x+e.w/2))===e.face){SFX.clang();burst(e.x+(e.face>0?e.w:0),e.y+10,5,['#fff','#ffe080'],1.2);e.vx=-e.face*1.5;return;}
   e.hp-=dmg;e.flash=8;SFX.hit();burst(e.x+e.w/2,e.y+e.h/2,6,['#fff','#ffd0a0'],1.4);
-  if(!e.d.fly){e.x+=sign((e.x+e.w/2)-fx)*4;}
+  if(!e.d.fly){const nx=e.x+sign((e.x+e.w/2)-fx)*4;if(!solidRect(nx,e.y,e.w,e.h))e.x=nx;}
   if(e.hp<=0){e.dead=true;S.score+=e.d.score;burst(e.x+e.w/2,e.y+e.h/2,14,['#fff','#888','#b88'],2);addText(e.x,e.y,'+'+e.d.score,'#ddd');
     if(Math.random()<0.3)ents.push(mkItem(Math.random()<.6?'fe':'gold',e.x+e.w/2,e.y+4));}
 }
@@ -595,7 +595,7 @@ function updWorld(){
       if(--e.life<=0)e.dead=true;if(!S.dying&&ov(e,p)){e.dead=true;SFX.pick();
         if(e.it==='fe'){S.fe++;addText(e.x,e.y,'+1 fe','#f2c440');}else if(e.it==='fe5'){S.fe+=5;addText(e.x,e.y,'+5 fe','#f2c440');}
         else if(e.it==='meat'){p.hp=Math.min(p.max,p.hp+4);addText(e.x,e.y,'+4 vida','#ff8080');}else{S.score+=300;addText(e.x,e.y,'+300','#ffe080');}}}
-    else if(e.t==='npc'){e.x+=e.vx;e.life--;if(e.life<=0)e.dead=true;}
+    else if(e.t==='npc'){const nx=e.vx<0?e.x+e.vx-1:e.x+e.w+e.vx+1;if(e.on&&!groundAt(nx,e.y+e.h+2))e.vx*=-1;e.vy=Math.min(e.vy+G,MAXF);const v=e.vx;moveBody(e);if(e.hitWall)e.vx=-v;e.life--;if(e.life<=0)e.dead=true;}
     else if(e.t==='flag'&&!e.on&&ov(e,p)){e.on=true;S.respawn={x:e.x,y:e.y+e.h};SFX.pick();addText(e.x-20,e.y-8,'Punto de control','#9fd0ff');}
     else if(e.t==='big'&&e.open){e.open++;}
   }
@@ -645,7 +645,7 @@ function menuNav(items){
   if(OK()){SFX.menu();items[S.menu%items.length].act();}
 }
 function titleItems(){const a=[{l:save.max>0?'Continuar':'Comenzar aventura',act:()=>openSelect(save.max)}];
-  if(save.max>0||save.kids[0])a.push({l:'Nueva partida',act:()=>{save={max:0,kids:[false,false],intro:false,best:save.best,sound:save.sound};persist();S.score=0;S.runFreed=0;openSelect(0);}});
+  if(save.max>0||save.kids[0])a.push({l:'Nueva partida',act:()=>{save={max:0,kids:[false,false],intro:false,best:save.best,sound:save.sound};persist();S.score=0;S.base=0;S.runFreed=0;openSelect(0);}});
   a.push({l:'Sonido: '+(save.sound?'Sí':'No'),act:()=>{setSound(!save.sound);}});return a;}
 function updTitle(){setMI(titleItems());menuNav(MI);}
 function avail(){const a=['andres'];if(save.kids[0])a.push('hijo1');if(save.kids[1])a.push('hijo2');return a;}
@@ -668,7 +668,7 @@ function pauseItems(){return[{l:'Continuar',act:()=>{S.st='play';}},{l:'Reinicia
 function updPause(){if(P('pause')){S.st='play';return;}setMI(pauseItems());menuNav(MI);}
 function updOver(){setMI([{l:'Reintentar nivel',act:()=>startLevel(S.lvl,S.char)},{l:'Elegir héroe',act:()=>openSelect(S.lvl)},{l:'Menú principal',act:()=>{S.st='title';S.menu=0;}}]);menuNav(MI);}
 function updClear(){S.clearT++;if(S.clearT>40&&(OK()||taps.length)){openSelect(Math.min(6,S.lvl+1));}}
-function updEnd(){S.endT++;if(S.endT>400&&(OK()||taps.length)){S.st='title';S.menu=0;playSong(null);}}
+function updEnd(){S.endT++;if(S.endT>400&&(OK()||taps.length)){S.base=0;S.runFreed=0;S.st='title';S.menu=0;playSong(null);}}
 
 // ====================== CLIMA ======================
 function initWx(){wx=[];const k=lvl.th.wx,n=k==='rain'?90:k==='snow'?80:50;for(let i=0;i<n;i++)wx.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()});}
@@ -970,7 +970,7 @@ MI=titleItems();
 requestAnimationFrame(frame);
 if(document.fonts&&document.fonts.load)document.fonts.load('8px "Press Start 2P"').catch(()=>{});
 // acceso de prueba
-window.__G={S,startLevel,get player(){return player},get boss(){return boss},get lvl(){return lvl},get ents(){return ents},hitBoss:d=>{if(boss)hitBoss(d,0,true)},levels:LEVELS,buildLevel};
+window.__G={S,startLevel,get player(){return player},get boss(){return boss},get lvl(){return lvl},get ents(){return ents},get texts(){return texts},hitBoss:d=>{if(boss)hitBoss(d,0,true)},levels:LEVELS,buildLevel,levelClear,mkEnemy,mkBoss,hitThing,updWorld,solidRect,groundAt,NOMBRES};
 }
 </script>
 </body>
